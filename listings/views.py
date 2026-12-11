@@ -122,8 +122,11 @@ def contact(request):
 # Inquiry submission (AJAX + no-JS fallback)
 # ---------------------------------------------------------------------------
 def _client_ip(request):
-    # REMOTE_ADDR only: X-Forwarded-For can be spoofed unless a trusted
-    # proxy is configured to set it.
+    # Only trust a proxy header when explicitly configured (CLIENT_IP_HEADER):
+    # otherwise X-Forwarded-For style headers could be spoofed.
+    header = settings.CLIENT_IP_HEADER
+    if header and request.META.get(header):
+        return request.META[header].split(",")[0].strip()
     return request.META.get("REMOTE_ADDR", "unknown")
 
 

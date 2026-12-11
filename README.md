@@ -147,6 +147,7 @@ premier-estates/
 │   ├── forms.py             # Filter form + inquiry form (honeypot)
 │   ├── models.py            # Property, PropertyImage, Agent, Inquiry, SiteSettings
 │   ├── sitemaps.py
+│   ├── storage.py           # Supabase Storage backend (images on Vercel)
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py             # Pages, AJAX inquiry, rate limiting, robots.txt
@@ -161,6 +162,7 @@ premier-estates/
 │   └── img/favicon.svg
 ├── media/                   # User uploads (git-ignored, kept with .gitkeep)
 ├── screenshots/             # README images
+├── vercel.json              # Vercel deployment config
 ├── .env.example
 ├── .gitignore
 ├── LICENSE
@@ -192,11 +194,41 @@ Set these in `.env` (copied from `.env.example`). Never commit `.env`.
 | `INQUIRY_RATE_WINDOW` | No | `3600` | Rate-limit window in seconds. |
 | `SECURE_SSL_REDIRECT` | No | `False` | Redirect HTTP to HTTPS (production). |
 | `SECURE_HSTS_SECONDS` | No | `0` | HSTS max-age (production). |
-| `CACHE_URL` | No | local memory | Shared cache for rate limiting across workers, e.g. `redis://...`. |
+| `CACHE_URL` | No | local memory | Shared cache for rate limiting, e.g. `dbcache://django_cache` (run `createcachetable`). |
+| `SUPABASE_URL` | On Vercel | empty | Supabase project URL. When set, images are stored in Supabase Storage. |
+| `SUPABASE_SERVICE_KEY` | On Vercel | empty | Supabase `service_role` key. **Secret** — server-side only. |
+| `SUPABASE_BUCKET` | No | `media` | Public Storage bucket for images (created by `seed_data`). |
+| `CLIENT_IP_HEADER` | No | `HTTP_X_REAL_IP` on Vercel | Trusted header with the visitor IP (rate limiting). |
+| `ENV_FILE` | No | `.env` | Which env file to read, e.g. `ENV_FILE=.env.vercel`. |
 | `TIME_ZONE` | No | `UTC` | Site time zone. |
 | `LOG_LEVEL` | No | `WARNING` | Root logging level. |
 
 PostgreSQL: install the bundled driver (`psycopg` is already in `requirements.txt`), create a database and set `DATABASE_URL`, then run `python manage.py migrate`.
+
+## Deploy to Vercel + Supabase
+
+Vercel runs Django as a serverless function (read-only disk), so the database and images live in Supabase.
+
+1. **Supabase:** create a project. Copy the *Transaction pooler* connection string (port `6543`) from **Connect**, the project URL, and the `service_role` key from **Project Settings → API Keys**.
+2. **Prepare the database from your computer.** Create a git-ignored file `.env.vercel`:
+   ```
+   SECRET_KEY=<generate one>
+   DATABASE_URL=postgresql://postgres.<ref>:<password>@<region>.pooler.supabase.com:6543/postgres
+   SUPABASE_URL=https://<ref>.supabase.co
+   SUPABASE_SERVICE_KEY=<service_role key>
+   ```
+   Then run:
+   ```bash
+   # PowerShell: $env:ENV_FILE=".env.vercel"   |   bash: export ENV_FILE=.env.vercel
+   python manage.py migrate
+   python manage.py createcachetable
+   python manage.py seed_data --flush
+   python manage.py createsuperuser
+   ```
+3. **Vercel:** import the GitHub repo (framework preset: *Other*) and add these environment variables:
+   `SECRET_KEY`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DEBUG=False`,
+   `ALLOWED_HOSTS=.vercel.app`, `CSRF_TRUSTED_ORIGINS=https://*.vercel.app`, `CACHE_URL=dbcache://django_cache`.
+4. Deploy. `vercel.json` routes every request to `config/wsgi.py`; WhiteNoise serves the static files.
 
 ## Pre-commit safety check
 

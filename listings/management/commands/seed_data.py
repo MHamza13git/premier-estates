@@ -13,6 +13,7 @@ import random
 from decimal import Decimal
 
 from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from PIL import Image, ImageDraw, ImageFilter
@@ -291,6 +292,10 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **opts):
         random.seed(opts["seed"])
+
+        if hasattr(default_storage, "ensure_bucket"):  # Supabase Storage in use
+            default_storage.ensure_bucket()
+            self.stdout.write("Supabase Storage bucket ready")
 
         if opts["flush"]:
             self.stdout.write("Removing existing data...")

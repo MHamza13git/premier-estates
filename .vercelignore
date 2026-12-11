@@ -1,0 +1,18 @@
+# Never upload local secrets, databases, uploads or environments to Vercel
+.env
+.env.*
+!.env.example
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+screenshots/
+.claude/
+.idea/
+.vscode/
+*.log

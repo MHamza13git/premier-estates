@@ -5,6 +5,7 @@ Every secret and environment-specific value is read from environment
 variables (or a local, git-ignored .env file). Nothing sensitive is
 hardcoded here. See .env.example for the full list of variables.
 """
+import os
 from pathlib import Path
 
 import environ
@@ -23,8 +24,12 @@ env = environ.Env(
     SERVE_MEDIA=(bool, False),
 )
 
-# Read a local .env file if present (it is git-ignored).
-environ.Env.read_env(BASE_DIR / ".env")
+# Read a local env file if present (git-ignored). ENV_FILE lets you point
+# management commands at another file, e.g. ENV_FILE=.env.vercel
+environ.Env.read_env(BASE_DIR / os.environ.get("ENV_FILE", ".env"))
+
+# Vercel sets VERCEL=1 at build and run time.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
 
 # ---------------------------------------------------------------------------
 # Core
@@ -84,6 +89,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": env.db("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
 }
+if DATABASES["default"]["ENGINE"].endswith("postgresql"):
+    # Serverless-friendly settings for a connection pooler (e.g. Supabase
+    # transaction pooler, port 6543): no long-lived connections, no
+    # server-side cursors and no prepared statements.
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES["default"].setdefault("OPTIONS", {})["prepare_threshold"] = None
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -106,13 +118,27 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Optional Supabase Storage for uploaded images (required on Vercel, whose
+# disk is read-only). Leave SUPABASE_URL empty to store files in MEDIA_ROOT.
+SUPABASE_URL = env("SUPABASE_URL", default="")
+SUPABASE_SERVICE_KEY = env("SUPABASE_SERVICE_KEY", default="")
+SUPABASE_BUCKET = env("SUPABASE_BUCKET", default="media")
+
+if DEBUG or ON_VERCEL:
+    # Vercel has no collectstatic step: WhiteNoise serves files straight
+    # from the app/static folders instead.
+    _static_backend = "django.contrib.staticfiles.storage.StaticFilesStorage"
+    WHITENOISE_USE_FINDERS = True
+else:
+    _static_backend = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
-        if not DEBUG
-        else "django.contrib.staticfiles.storage.StaticFilesStorage"
+    "default": {
+        "BACKEND": "listings.storage.SupabaseStorage"
+        if SUPABASE_URL
+        else "django.core.files.storage.FileSystemStorage"
     },
+    "staticfiles": {"BACKEND": _static_backend},
 }
 
 MEDIA_URL = "/media/"
@@ -146,6 +172,11 @@ INQUIRY_NOTIFY_EMAIL = env("INQUIRY_NOTIFY_EMAIL", default="")
 # ---------------------------------------------------------------------------
 INQUIRY_RATE_LIMIT = env("INQUIRY_RATE_LIMIT")  # max submissions...
 INQUIRY_RATE_WINDOW = env("INQUIRY_RATE_WINDOW")  # ...per this many seconds
+# Request header holding the real client IP when behind a trusted proxy.
+# Vercel sets X-Real-IP itself, so it is trusted there by default.
+CLIENT_IP_HEADER = env(
+    "CLIENT_IP_HEADER", default="HTTP_X_REAL_IP" if ON_VERCEL else ""
+)
 
 CACHES = {
     "default": env.cache("CACHE_URL", default="locmemcache://premier-estates")
