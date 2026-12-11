@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ site.site_name }} | Find Your Dream Home{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow">Trusted real estate partner</p>
+    <h1>Find a place you&rsquo;ll love to <span class="gold">call home</span></h1>
+    <p class="hero-sub">Explore {{ total_listings }} verified homes, apartments, plots and commercial spaces across the country.</p>
+
+    <form class="hero-search" action="{% url 'listings:property_list' %}" method="get" role="search">
+      <div class="field">
+        <label for="{{ search_form.city.id_for_label }}">City</label>
+        {{ search_form.city }}
+      </div>
+      <div class="field">
+        <label for="{{ search_form.property_type.id_for_label }}">Property type</label>
+        {{ search_form.property_type }}
+      </div>
+      <div class="field">
+        <label for="{{ search_form.listing_type.id_for_label }}">Buy or rent</label>
+        {{ search_form.listing_type }}
+      </div>
+      <div class="field">
+        <label for="hs-max">Max price</label>
+        <input type="number" name="max_price" id="hs-max" min="0" step="1000" placeholder="No limit">
+      </div>
+      <button type="submit" class="btn btn-gold btn-lg">{% include "includes/icon.html" with name="search" %} Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Handpicked for you</p>
+        <h2>Featured Properties</h2>
+      </div>
+      <a class="link-arrow" href="{% url 'listings:property_list' %}">View all properties &rarr;</a>
+    </div>
+    {% if featured %}
+      <div class="card-grid">
+        {% for p in featured %}{% include "includes/property_card.html" %}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No featured properties yet. Run <code>python manage.py seed_data</code> to add demo listings.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if cities %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center">
+      <div>
+        <p class="eyebrow">Explore locations</p>
+        <h2>Browse by City</h2>
+      </div>
+    </div>
+    <div class="city-grid">
+      {% for c in cities %}
+      <a class="city-card" href="{% url 'listings:property_list' %}?city={{ c.city|urlencode }}">
+        {% if c.image %}<img src="{{ c.image.image.url }}" alt="" loading="lazy">{% endif %}
+        <span class="city-overlay">
+          <strong>{{ c.city }}</strong>
+          <small>{{ c.count }} propert{{ c.count|pluralize:"y,ies" }}</small>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <div>
+        <p class="eyebrow">Our promise</p>
+        <h2>Why Choose Us</h2>
+      </div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <span class="why-icon">{% include "includes/icon.html" with name="shield" %}</span>
+        <h3>Verified Listings</h3>
+        <p>Every property is checked by our team, so what you see is what you get.</p>
+      </div>
+      <div class="why-card">
+        <span class="why-icon">{% include "includes/icon.html" with name="star" %}</span>
+        <h3>Expert Local Agents</h3>
+        <p>Our agents know each neighborhood and guide you from first visit to final keys.</p>
+      </div>
+      <div class="why-card">
+        <span class="why-icon">{% include "includes/icon.html" with name="key" %}</span>
+        <h3>Transparent Pricing</h3>
+        <p>No hidden fees. Clear prices and honest advice on every deal.</p>
+      </div>
+      <div class="why-card">
+        <span class="why-icon">{% include "includes/icon.html" with name="chat" %}</span>
+        <h3>Fast Support</h3>
+        <p>Call, email or WhatsApp us and get a quick reply from a real person.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if agents %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center">
+      <div>
+        <p class="eyebrow">The team</p>
+        <h2>Meet Our Agents</h2>
+      </div>
+    </div>
+    <div class="agent-grid">
+      {% for agent in agents %}{% include "includes/agent_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="cta-banner">
+  <div class="container cta-inner">
+    <div>
+      <h2>Ready to find your next property?</h2>
+      <p>Tell us what you&rsquo;re looking for and an agent will get back to you within one business day.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-gold btn-lg" href="{% url 'listings:contact' %}">Talk to an Agent</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'listings:property_list' %}">Browse Listings</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

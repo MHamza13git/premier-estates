@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load listing_tags humanize %}
+
+{% block title %}{{ property.title }} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ property.get_listing_type_display }}: {{ property.title }} in {{ property.city }} for {{ property.price|money }}. {{ property.description|truncatechars:110 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ property.title }} &ndash; {{ property.price|money }}{% endblock %}
+{% block og_description %}{{ property.description|truncatechars:160 }}{% endblock %}
+{% block og_image %}{% with cover=property.cover_image %}{% if cover %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ cover.image.url }}">{% endif %}{% endwith %}{% endblock %}
+
+{% block content %}
+<div class="container breadcrumbs">
+  <a href="{% url 'listings:home' %}">Home</a> <span>/</span>
+  <a href="{% url 'listings:property_list' %}">Properties</a> <span>/</span>
+  <a href="{% url 'listings:property_list' %}?city={{ property.city|urlencode }}">{{ property.city }}</a> <span>/</span>
+  <span aria-current="page">{{ property.title|truncatechars:40 }}</span>
+</div>
+
+<section class="container detail-head">
+  <div>
+    <div class="detail-badges">
+      <span class="badge badge-inline badge-{{ property.listing_type }}">{{ property.get_listing_type_display }}</span>
+      <span class="badge badge-inline badge-type">{{ property.get_property_type_display }}</span>
+      {% if property.is_featured %}<span class="badge badge-inline badge-featured">Featured</span>{% endif %}
+    </div>
+    <h1>{{ property.title }}</h1>
+    <p class="detail-location">{% include "includes/icon.html" with name="pin" %} {% if property.address %}{{ property.address }}, {% endif %}{% if property.area %}{{ property.area }}, {% endif %}{{ property.city }}</p>
+  </div>
+  <p class="detail-price">{{ property.price|money }}{% if property.is_rent %}<small>/month</small>{% endif %}</p>
+</section>
+
+<section class="container gallery" data-gallery>
+  {% if images %}
+    <button type="button" class="gallery-main" data-gallery-open aria-label="Open photo gallery">
+      {% with first=images.0 %}
+      <img src="{{ first.image.url }}" alt="{{ property.title }} photo 1" id="gallery-main-img" width="1200" height="800">
+      {% endwith %}
+      <span class="gallery-count">{% include "includes/icon.html" with name="area" %} {{ images|length }} photo{{ images|length|pluralize }}</span>
+    </button>
+    {% if images|length > 1 %}
+    <div class="gallery-thumbs" role="list">
+      {% for img in images %}
+      <button type="button" class="thumb{% if forloop.first %} active{% endif %}" data-index="{{ forloop.counter0 }}" data-src="{{ img.image.url }}" aria-label="Show photo {{ forloop.counter }}" role="listitem">
+        <img src="{{ img.image.url }}" alt="" loading="lazy" width="160" height="110">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="gallery-main img-fallback">{% include "includes/icon.html" with name="home" %}</div>
+  {% endif %}
+</section>
+
+{# Lightbox (filled by JS) #}
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button type="button" class="lb-close" aria-label="Close">&times;</button>
+  <button type="button" class="lb-prev" aria-label="Previous photo">&#8249;</button>
+  <figure>
+    <img src="" alt="" id="lb-img">
+    <figcaption id="lb-caption"></figcaption>
+  </figure>
+  <button type="button" class="lb-next" aria-label="Next photo">&#8250;</button>
+</div>
+
+<section class="container detail-layout">
+  <div class="detail-main">
+    <ul class="facts-grid">
+      {% if property.property_type != "plot" %}
+      <li>{% include "includes/icon.html" with name="bed" %}<strong>{{ property.bedrooms }}</strong><span>Bedrooms</span></li>
+      <li>{% include "includes/icon.html" with name="bath" %}<strong>{{ property.bathrooms }}</strong><span>Bathrooms</span></li>
+      {% endif %}
+      <li>{% include "includes/icon.html" with name="area" %}<strong>{{ property.area_sqft|intcomma }}</strong><span>Sq ft</span></li>
+      <li>{% include "includes/icon.html" with name="calendar" %}<strong>{{ property.year_built|default:"&ndash;" }}</strong><span>Year built</span></li>
+      <li>{% include "includes/icon.html" with name="home" %}<strong>{{ property.get_property_type_display }}</strong><span>Type</span></li>
+    </ul>
+
+    <div class="detail-block">
+      <h2>About this property</h2>
+      <div class="description">{{ property.description|linebreaks }}</div>
+    </div>
+
+    <div class="detail-block">
+      <h2>Location</h2>
+      <p class="muted">{% if property.area %}{{ property.area }}, {% endif %}{{ property.city }}. Exact address shared by the agent on request.</p>
+    </div>
+  </div>
+
+  <aside class="detail-side">
+    {% if property.agent %}
+    {% with agent=property.agent %}
+    <div class="side-card agent-side">
+      <div class="agent-side-head">
+        {% if agent.photo %}
+          <img class="agent-photo sm" src="{{ agent.photo.url }}" alt="{{ agent.name }}" width="64" height="64">
+        {% else %}
+          <div class="agent-photo sm agent-initials" aria-hidden="true">{{ agent.name|slice:":1" }}</div>
+        {% endif %}
+        <div>
+          <p class="muted small">Listing agent</p>
+          <h3>{{ agent.name }}</h3>
+        </div>
+      </div>
+      <div class="agent-actions">
+        <a class="btn btn-navy" href="tel:+{{ agent.phone_digits }}">{% include "includes/icon.html" with name="phone" %} Call</a>
+        <a class="btn btn-whatsapp" href="https://wa.me/{{ agent.phone_digits }}?text={{ 'Hi, I am interested in '|add:property.title|urlencode }}" target="_blank" rel="noopener">{% include "includes/icon.html" with name="whatsapp" %} WhatsApp</a>
+      </div>
+      <a class="agent-email" href="mailto:{{ agent.email }}">{% include "includes/icon.html" with name="mail" %} {{ agent.email }}</a>
+    </div>
+    {% endwith %}
+    {% endif %}
+
+    <div class="side-card">
+      <h3>Request information</h3>
+      {% include "includes/inquiry_form.html" with button_text="Send Inquiry" %}
+    </div>
+  </aside>
+</section>
+
+{% if similar %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">You may also like</p>
+        <h2>Similar Properties</h2>
+      </div>
+    </div>
+    <div class="card-grid">
+      {% for p in similar %}{% include "includes/property_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

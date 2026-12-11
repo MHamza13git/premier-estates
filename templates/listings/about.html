@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}About Us | {{ site.site_name }}{% endblock %}
+{% block meta_description %}Learn about {{ site.site_name }}: our story, our values and the local agents who help you buy, sell and rent with confidence.{% endblock %}
+{% block og_title %}About {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">About us</p>
+    <h1>Real estate, done right.</h1>
+    <p class="page-hero-sub">We connect people with places through honest advice, verified listings and agents who genuinely care.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container about-grid">
+    <div>
+      <h2>Our story</h2>
+      <p>{{ site.site_name }} started with a simple idea: finding a home should feel exciting, not stressful. Today our team helps buyers, renters and investors discover the right property in cities across the country.</p>
+      <p>We check every listing, share clear prices and stay with you from the first viewing to the moment you get your keys. Whether you are looking for a family house, a city apartment, a plot to build on or a space for your business, we are here to help.</p>
+      <a class="btn btn-navy" href="{% url 'listings:property_list' %}">Browse properties</a>
+    </div>
+    <ul class="stats">
+      <li><strong>{{ total_listings }}+</strong><span>Active listings</span></li>
+      <li><strong>{{ agents|length }}</strong><span>Expert agents</span></li>
+      <li><strong>98%</strong><span>Happy clients</span></li>
+      <li><strong>24h</strong><span>Average reply time</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head center"><div><p class="eyebrow">What we stand for</p><h2>Our Values</h2></div></div>
+    <div class="why-grid">
+      <div class="why-card"><span class="why-icon">{% include "includes/icon.html" with name="shield" %}</span><h3>Integrity</h3><p>Straight answers and no pressure, ever.</p></div>
+      <div class="why-card"><span class="why-icon">{% include "includes/icon.html" with name="star" %}</span><h3>Expertise</h3><p>Deep local knowledge in every city we serve.</p></div>
+      <div class="why-card"><span class="why-icon">{% include "includes/icon.html" with name="chat" %}</span><h3>Care</h3><p>We listen first, then find what fits you.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if agents %}
+<section class="section">
+  <div class="container">
+    <div class="section-head center"><div><p class="eyebrow">The team</p><h2>Meet Our Agents</h2></div></div>
+    <div class="agent-grid">
+      {% for agent in agents %}{% include "includes/agent_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

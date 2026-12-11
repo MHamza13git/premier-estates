@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load listing_tags %}
+
+{% block title %}Properties{% if form.cleaned_data.city %} in {{ form.cleaned_data.city }}{% endif %} | {{ site.site_name }}{% endblock %}
+{% block meta_description %}Search {{ result_count }} properties for sale and rent. Filter by city, type, price, bedrooms, bathrooms and area.{% endblock %}
+{% block og_title %}Properties for Sale & Rent | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Listings</p>
+    <h1>Find Your Property</h1>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="container listings-layout">
+    <aside class="filters" id="filters">
+      <button class="filters-toggle" type="button" aria-expanded="false" aria-controls="filter-form">
+        {% include "includes/icon.html" with name="search" %} Filters{% if active_filters %} <span class="dot"></span>{% endif %}
+      </button>
+      <form class="filter-form" id="filter-form" method="get" action="{% url 'listings:property_list' %}">
+        <div class="field">
+          <label for="{{ form.q.id_for_label }}">Keyword</label>
+          <input type="search" name="q" id="{{ form.q.id_for_label }}" value="{{ form.q.value|default:'' }}" placeholder="Title or neighborhood">
+        </div>
+        <div class="field">
+          <label for="{{ form.city.id_for_label }}">City</label>
+          {{ form.city }}
+        </div>
+        <div class="field">
+          <label for="{{ form.property_type.id_for_label }}">Property type</label>
+          {{ form.property_type }}
+        </div>
+        <div class="field">
+          <label for="{{ form.listing_type.id_for_label }}">Sale / Rent</label>
+          {{ form.listing_type }}
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="{{ form.min_price.id_for_label }}">Min price</label>
+            <input type="number" min="0" step="1000" name="min_price" id="{{ form.min_price.id_for_label }}" value="{{ form.min_price.value|default:'' }}" placeholder="$0">
+          </div>
+          <div class="field">
+            <label for="{{ form.max_price.id_for_label }}">Max price</label>
+            <input type="number" min="0" step="1000" name="max_price" id="{{ form.max_price.id_for_label }}" value="{{ form.max_price.value|default:'' }}" placeholder="Any">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="{{ form.bedrooms.id_for_label }}">Beds</label>
+            {{ form.bedrooms }}
+          </div>
+          <div class="field">
+            <label for="{{ form.bathrooms.id_for_label }}">Baths</label>
+            {{ form.bathrooms }}
+          </div>
+        </div>
+        <div class="field">
+          <label for="{{ form.min_area.id_for_label }}">Min area (sq ft)</label>
+          <input type="number" min="0" step="50" name="min_area" id="{{ form.min_area.id_for_label }}" value="{{ form.min_area.value|default:'' }}" placeholder="Any">
+        </div>
+        <input type="hidden" name="sort" value="{{ form.sort.value|default:'newest' }}">
+        {% if form.errors %}<p class="form-error">Some filter values were invalid and were ignored.</p>{% endif %}
+        <button type="submit" class="btn btn-navy btn-block">Apply Filters</button>
+        {% if active_filters %}<a class="btn btn-ghost btn-block" href="{% url 'listings:property_list' %}">Clear all</a>{% endif %}
+      </form>
+    </aside>
+
+    <div class="results">
+      <div class="results-bar">
+        <p class="result-count"><strong>{{ result_count }}</strong> propert{{ result_count|pluralize:"y,ies" }} found</p>
+        <form method="get" class="sort-form" id="sort-form">
+          {% for key, value in request.GET.items %}
+            {% if key != "sort" and key != "page" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+          {% endfor %}
+          <label for="{{ form.sort.id_for_label }}">Sort by</label>
+          {{ form.sort }}
+          <noscript><button type="submit" class="btn btn-sm btn-navy">Go</button></noscript>
+        </form>
+      </div>
+
+      {% if properties %}
+        <div class="card-grid card-grid-2">
+          {% for p in properties %}{% include "includes/property_card.html" %}{% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav class="pagination" aria-label="Pagination">
+          {% if page_obj.has_previous %}
+            <a href="{% page_url page_obj.previous_page_number %}" rel="prev">&larr; Prev</a>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+              <span class="current" aria-current="page">{{ num }}</span>
+            {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+              <a href="{% page_url num %}">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a href="{% page_url page_obj.next_page_number %}" rel="next">Next &rarr;</a>
+          {% endif %}
+        </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">{% include "includes/icon.html" with name="home" %}</div>
+          <h2>No properties match your search</h2>
+          <p>Try widening your price range, picking another city or removing a few filters.</p>
+          <a class="btn btn-gold" href="{% url 'listings:property_list' %}">Reset filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

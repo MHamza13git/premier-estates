@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us | {{ site.site_name }}{% endblock %}
+{% block meta_description %}Get in touch with {{ site.site_name }}. Call, email, WhatsApp or send us a message and an agent will reply shortly.{% endblock %}
+{% block og_title %}Contact {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Contact</p>
+    <h1>Let&rsquo;s talk property</h1>
+    <p class="page-hero-sub">Questions about a listing, selling your home or renting? Send us a message.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="side-card">
+      <h2>Send us a message</h2>
+      {% include "includes/inquiry_form.html" with button_text="Send Message" %}
+    </div>
+
+    <div class="contact-info">
+      <ul class="contact-list">
+        <li>
+          <span class="why-icon">{% include "includes/icon.html" with name="phone" %}</span>
+          <div><p class="muted small">Phone</p><a href="tel:+{{ site.phone_digits }}">{{ site.contact_phone }}</a></div>
+        </li>
+        <li>
+          <span class="why-icon">{% include "includes/icon.html" with name="mail" %}</span>
+          <div><p class="muted small">Email</p><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></div>
+        </li>
+        <li>
+          <span class="why-icon">{% include "includes/icon.html" with name="whatsapp" %}</span>
+          <div><p class="muted small">WhatsApp</p><a href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener">{{ site.whatsapp_number }}</a></div>
+        </li>
+        <li>
+          <span class="why-icon">{% include "includes/icon.html" with name="pin" %}</span>
+          <div><p class="muted small">Office</p><span>{{ site.address }}</span></div>
+        </li>
+      </ul>
+      <div class="map-wrap">
+        {# Placeholder location (map centered on a generic city view) #}
+        <iframe
+          title="Office location map (placeholder)"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1400%2C51.4990%2C-0.1150%2C51.5110&amp;layer=mapnik"
+          loading="lazy"
+          referrerpolicy="no-referrer"></iframe>
+        <p class="map-note">Map shows a placeholder location for demo purposes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

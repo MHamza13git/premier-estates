@@ -1,0 +1,106 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.site_name }} | Homes for Sale & Rent{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.site_name }} helps you buy, sell and rent houses, apartments, plots and commercial properties with trusted local agents.{% endblock %}">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <meta name="theme-color" content="#0f1f3d">
+
+  {# Open Graph / social sharing #}
+  <meta property="og:site_name" content="{{ site.site_name }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ site.site_name }} | Find Your Next Home{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Browse featured homes, apartments, plots and commercial spaces for sale and rent.{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  {% block og_image %}{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="{% url 'listings:home' %}" aria-label="{{ site.site_name }} home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30"><path d="M4 15 16 5l12 10v12a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg>
+        </span>
+        <span class="logo-text">Premier<strong>Estates</strong></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      {% with url_name=request.resolver_match.url_name %}
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="{% url 'listings:home' %}" class="{% if url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'listings:property_list' %}" class="{% if url_name == 'property_list' or url_name == 'property_detail' %}active{% endif %}">Properties</a>
+        <a href="{% url 'listings:property_list' %}?listing_type=sale">Buy</a>
+        <a href="{% url 'listings:property_list' %}?listing_type=rent">Rent</a>
+        <a href="{% url 'listings:about' %}" class="{% if url_name == 'about' %}active{% endif %}">About</a>
+        <a href="{% url 'listings:contact' %}" class="btn btn-gold btn-sm nav-cta">Contact Us</a>
+      </nav>
+      {% endwith %}
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="container flash-wrap">
+    {% for message in messages %}
+      <div class="flash flash-{{ message.tags }}" role="status">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo logo-light" href="{% url 'listings:home' %}">
+          <span class="logo-text">Premier<strong>Estates</strong></span>
+        </a>
+        <p class="footer-about">Helping families and businesses find the right property since day one. Honest advice, verified listings, local experts.</p>
+      </div>
+      <div>
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="{% url 'listings:property_list' %}?listing_type=sale">Properties for sale</a></li>
+          <li><a href="{% url 'listings:property_list' %}?listing_type=rent">Properties for rent</a></li>
+          <li><a href="{% url 'listings:property_list' %}?property_type=commercial">Commercial</a></li>
+          <li><a href="{% url 'listings:about' %}">About us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul class="footer-contact">
+          <li><a href="tel:+{{ site.phone_digits }}">{{ site.contact_phone }}</a></li>
+          <li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>
+          <li>{{ site.address }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; {% now "Y" %} {{ site.site_name }}. Demo project &mdash; all listings and contacts are fictional.</p>
+      <a href="{% url 'sitemap' %}">Sitemap</a>
+    </div>
+  </footer>
+
+  {% if site.whatsapp_digits %}
+  <a class="whatsapp-float" href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    {% include "includes/icon.html" with name="whatsapp" %}
+  </a>
+  {% endif %}
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

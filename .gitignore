@@ -1,0 +1,64 @@
+# --- Secrets & environment ---------------------------------------------
+.env
+.env.*
+!.env.example
+local_settings.py
+*.pem
+*.key
+*.crt
+*.p12
+secrets.json
+credentials.json
+
+# --- Databases ----------------------------------------------------------
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# --- Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- Virtual environments -----------------------------------------------
+venv/
+.venv/
+env/
+ENV/
+
+# --- Django -------------------------------------------------------------
+# User uploads (keep the folder via .gitkeep)
+media/*
+!media/.gitkeep
+staticfiles/
+
+# --- Logs ---------------------------------------------------------------
+*.log
+logs/
+
+# --- Node (in case tooling is added later) ------------------------------
+node_modules/
+
+# --- OS / editors -------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Local tool config ---
+.claude/

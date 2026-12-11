@@ -1,0 +1,14 @@
+<article class="agent-card">
+  {% if agent.photo %}
+    <img class="agent-photo" src="{{ agent.photo.url }}" alt="{{ agent.name }}" loading="lazy" width="120" height="120">
+  {% else %}
+    <div class="agent-photo agent-initials" aria-hidden="true">{{ agent.name|slice:":1" }}</div>
+  {% endif %}
+  <h3>{{ agent.name }}</h3>
+  <p class="agent-role">Property Consultant</p>
+  {% if agent.bio %}<p class="agent-bio">{{ agent.bio|truncatewords:22 }}</p>{% endif %}
+  <div class="agent-actions">
+    <a class="btn btn-sm btn-navy" href="tel:+{{ agent.phone_digits }}">{% include "includes/icon.html" with name="phone" %} Call</a>
+    <a class="btn btn-sm btn-whatsapp" href="https://wa.me/{{ agent.phone_digits }}" target="_blank" rel="noopener">{% include "includes/icon.html" with name="whatsapp" %} WhatsApp</a>
+  </div>
+</article>
