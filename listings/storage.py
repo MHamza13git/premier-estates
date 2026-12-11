@@ -38,8 +38,11 @@ class SupabaseStorage(Storage):
         req = urllib.request.Request(
             f"{self.base_url}/storage/v1/{path}", data=data, method=method
         )
-        req.add_header("Authorization", f"Bearer {self.key}")
         req.add_header("apikey", self.key)
+        if self.key.startswith("eyJ"):
+            # Legacy service_role JWT also goes in the Authorization header.
+            # New "sb_secret_..." keys are sent in the apikey header only.
+            req.add_header("Authorization", f"Bearer {self.key}")
         for k, v in (headers or {}).items():
             req.add_header(k, v)
         try:
