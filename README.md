@@ -2,7 +2,7 @@
 
 A modern real estate listing website built with **Python + Django**, plain **HTML/CSS** and **vanilla JavaScript**. Visitors can search and filter properties, browse photo galleries, contact agents by phone or WhatsApp, and send inquiries without a page reload. Admins manage everything from the Django admin.
 
-**Live demo:** _coming soon_ — `https://your-demo-url.example`
+**Live demo:** https://premier-estates-five.vercel.app/
 
 > All data in this project is fake and for demonstration only. Built with AI-assisted development (Claude Code).
 
@@ -38,6 +38,7 @@ A modern real estate listing website built with **Python + Django**, plain **HTM
 - All secrets and environment-specific settings come from environment variables
 - CSRF protection, server-side validation, honeypot anti-spam field
 - Basic per-IP rate limiting for inquiry forms
+- Row Level Security enabled automatically on all Supabase/PostgreSQL tables
 - Secure cookies, HSTS and SSL redirect options when `DEBUG=False`
 
 ## Screenshots
@@ -229,6 +230,8 @@ Vercel runs Django as a serverless function (read-only disk), so the database an
    `SECRET_KEY`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DEBUG=False`,
    `ALLOWED_HOSTS=.vercel.app`, `CSRF_TRUSTED_ORIGINS=https://*.vercel.app`, `CACHE_URL=dbcache://django_cache`.
 4. Deploy. `vercel.json` routes every request to `config/wsgi.py`; WhiteNoise serves the static files.
+
+**Supabase security:** Supabase exposes tables in the `public` schema through its REST API. After every `migrate`, this project automatically enables Row Level Security on all public tables (no policies = no REST access), so inquiries and admin users cannot be read with the public API key. Django connects as the table owner and is not affected. You can also run it manually: `python manage.py secure_db`.
 
 ## Pre-commit safety check
 
